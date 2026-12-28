@@ -521,18 +521,22 @@ Update Pi packages anytime with `pi update --extensions`.
 
 </HarnessGuides>
 
-<div class="ag-band ag-band--white">
+<div class="ag-band" data-path="local">
 
-## What your plugins include
+## What the plugins include
 
-Install **`galaxy-mcp`** + **`galaxy-skills`** for everyday analysis. Add the developer sets only if you build XML tool wrappers or construct workflows:
+- **`galaxy-mcp`** connects your agent to Galaxy: histories, datasets, tools, IWC workflows and User-Defined Tools.
+- **`galaxy-skills`** teaches coding agents to use Galaxy well: collections, JupyterLite notebooks (`gxy`), workflow reports and more.
 
-| Plugin | Audience | Contents | Default |
-|--------|----------|----------|---------|
-| **`galaxy-mcp`** | Everyone | Live Galaxy connection (48 MCP tools: histories, datasets, tools, IWC workflows, UDTs) + `galaxy-connect` | **Install** |
-| **`galaxy-skills`** | Analysts & researchers | 7 skills for *using* Galaxy: MCP patterns, collections, JupyterLite notebooks (`gxy`), UDT authoring, workflow reports, `reproduciblify` | **Install** *(coding agents)* |
-| **`galaxy-dev-skills`** | Tool developers | 9 skills for *building* Galaxy: ToolShed XML wrappers (`tool-dev`), Nextflow conversion (`nf-to-galaxy`), `usegalaxy-tools`, UCSC track hubs, Hub news | Optional |
-| **`foundry-skills`** | Workflow engineers | 69 Workflow Foundry casts turning papers, Nextflow, and CWL into validated Galaxy workflows | Optional |
+<details>
+<summary>For tool and workflow developers</summary>
+
+| Plugin | For | Contents |
+|--------|-----|----------|
+| **`galaxy-dev-skills`** | Tool developers | 9 skills for *building* Galaxy: ToolShed XML wrappers (`tool-dev`), Nextflow conversion (`nf-to-galaxy`), `usegalaxy-tools`, UCSC track hubs, Hub news |
+| **`foundry-skills`** | Workflow engineers | 69 Workflow Foundry casts turning papers, Nextflow, and CWL into validated Galaxy workflows |
+
+</details>
 
 ## More in this section
 

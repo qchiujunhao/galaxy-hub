@@ -1,11 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * /agents/ -- the hosted connection first (hero with an example chat, setup per
- * app, supported sites), then the guides for running it locally: 6 harness tabs (Claude Code, Codex CLI, Antigravity, Orbit,
- * Claude Desktop, Pi / Cursor / Other), each rendering a self-contained
- * Step A -> Step B -> Step C checklist, followed by the plugin summary and
- * modest footer cards (/agents/stack/, /tools/user-defined-tools/, /agents/orbit/).
+ * /agents/ -- one page, one path: the reader picks the hosted connection
+ * (default) or their own computer, and only that path's steps show. #guide-<id>
+ * links open the local path.
  */
 
 const HARNESSES = ['orbit', 'claude-code', 'codex', 'antigravity', 'claude-desktop', 'other'];
@@ -27,10 +25,11 @@ test.describe('Agents setup page (/agents/)', () => {
 
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toContainText('Your Galaxy analyses, in conversation');
-    const [connectTop, localTop] = await page
-      .locator('#connect, #local')
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    expect(connectTop).toBeLessThan(localTop);
+    await expect(page.locator('#connect')).toBeVisible();
+    await expect(page.locator('#local')).toBeHidden();
+    await page.getByRole('radio', { name: /On your computer/ }).check();
+    await expect(page.locator('#connect')).toBeHidden();
+    await expect(page.locator('#local')).toBeVisible();
     await expect(page.locator('.page-header')).toHaveCount(0);
     await expect(page.locator('[data-agent-shells]')).toHaveCount(0);
     await expect(page.locator('#table-of-contents')).toHaveCount(0);
@@ -130,6 +129,7 @@ test.describe('Agents setup page (/agents/)', () => {
   test('tabs switch panels, update URL hash, and support keyboard navigation', async ({ page }) => {
     await page.goto('/agents/');
     await guidesMounted(page);
+    await page.getByRole('radio', { name: /On your computer/ }).check();
 
     const codexTab = page.locator('[data-guide-tab="codex"]');
     await codexTab.click();
@@ -169,6 +169,19 @@ test.describe('Agents setup page (/agents/)', () => {
     await expect(page.locator('#guide-other #pi')).toBeVisible();
   });
 
+  test('a guide link opens the local path, and the reader can switch back', async ({ page }) => {
+    for (const hash of ['#guide-codex', '#local']) {
+      await page.goto('about:blank');
+      await page.goto(`/agents/${hash}`);
+      await guidesMounted(page);
+      await expect(page.locator('#local')).toBeVisible();
+      await expect(page.locator('#connect')).toBeHidden();
+      await page.getByRole('radio', { name: /Hosted/ }).check();
+      await expect(page.locator('#connect')).toBeVisible();
+      await expect(page.locator('#local')).toBeHidden();
+    }
+  });
+
   test('install and verify blocks have working Copy buttons', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/agents/#guide-claude-code');
@@ -199,8 +212,10 @@ test.describe('Agents setup page (/agents/)', () => {
   test('fits a phone viewport without horizontal scroll', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('/agents/');
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await page.getByRole('radio', { name: /On your computer/ }).check();
     await expect(page.locator('[data-harness-guides]')).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await overflow()).toBeLessThanOrEqual(0);
   });
 });
